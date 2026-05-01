@@ -1,0 +1,65 @@
+{
+  "name": "电商评论情感分析（示例）",
+  "steps": [
+    {
+      "block": "input.json",
+      "config": {
+        "path": "./examples/data.json"
+      }
+    },
+    {
+      "block": "clean.empty",
+      "config": {
+        "field": "text"
+      }
+    },
+    {
+      "block": "clean.dedup",
+      "config": {
+        "field": "text"
+      }
+    },
+    {
+      "block": "clean.length",
+      "config": {
+        "field": "text",
+        "min": 3,
+        "max": 500
+      }
+    },
+    {
+      "block": "split.shard",
+      "config": {
+        "size": 5
+      }
+    },
+    {
+      "block": "annotate.llm",
+      "config": {
+        "concurrency": 10,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "block": "validate.schema",
+      "config": {
+        "on_fail": "tag",
+        "rules": [
+          {"field": "label", "type": "string", "required": true},
+          {"field": "confidence", "type": "float", "min": 0, "max": 1},
+          {"field": "reason", "type": "string", "required": true}
+        ]
+      }
+    },
+    {
+      "block": "output.stats",
+      "config": {}
+    },
+    {
+      "block": "output.json",
+      "config": {
+        "path": "./output/result.json"
+      }
+    }
+  ]
+}
